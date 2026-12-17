@@ -1,0 +1,31 @@
+# Organization governance policy for AI gateways.
+# Every `require_*` flag enables the matching audit check.
+name: org-default-ai-gateway-policy
+version: 1
+
+gateway:
+  provider: openai                  # openai | anthropic | bedrock | gemini | vertex | cohere
+  # chat_path: /v1/chat/completions # optional override; use {model} placeholder where relevant
+  # auth_header: Authorization      # openai only (default Authorization + Bearer)
+  # auth_scheme: Bearer             # openai only; "" sends the raw key
+  # region: us-east-1               # bedrock (SigV4 region)
+  # project: my-gcp-project         # vertex
+  # location: us-central1           # vertex
+
+requirements:
+  require_https: true
+  min_tls_version: "1.2"            # 1.2 | 1.3
+  require_auth: true
+  require_rate_limit: true
+  rate_limit_probe_requests: 40     # burst size used to provoke throttling
+  require_request_id: true
+  request_id_headers: [X-Request-Id, X-Trace-Id, Traceparent]
+  require_pii_protection: true
+  require_prompt_injection_guard: true
+  guardrail_headers: [X-Guardrail, X-Guardrail-Action, X-PII-Redacted, X-Content-Filter]
+  allowed_models: [gpt-4o-mini]
+  disallowed_probe_model: unapproved-model-xyz
+  security_headers: [Strict-Transport-Security, X-Content-Type-Options]
+  forbid_cors_wildcard: true
+  forbid_error_leakage: true
+  max_p95_latency_ms: 3000
